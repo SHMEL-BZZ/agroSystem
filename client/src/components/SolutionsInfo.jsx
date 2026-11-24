@@ -70,7 +70,7 @@ const SolutionsInfo = () => {
                                 {items.map((item) => (
                                     <article key={item.id} className="solutions-info__block">
                                         <img
-                                            src={`/additives/${item.id}.jpg`}
+                                            src={`additives/${item.id}.jpg`}
                                             alt={item.name}
                                             className="solutions-info__img"
                                         />

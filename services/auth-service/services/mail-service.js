@@ -1,5 +1,5 @@
-// nodemailer подключается лениво: если пакет не установлен или SMTP не настроен,
-// регистрация не падает, а ссылка активации выводится в консоль.
+const nodemailer = require('nodemailer')
+
 class MailService {
     constructor() {
         this.transporter = null
@@ -9,7 +9,6 @@ class MailService {
         if (this.transporter) return this.transporter
         if (!process.env.SMTP_HOST || !process.env.SMTP_USER) return null
         try {
-            const nodemailer = require('nodemailer')
             this.transporter = nodemailer.createTransport({
                 host: process.env.SMTP_HOST,
                 port: Number(process.env.SMTP_PORT) || 587,
@@ -26,7 +25,6 @@ class MailService {
         return this.transporter
     }
 
-    // Возвращает true, если письмо отправлено. Ошибка почты не должна ломать регистрацию.
     async sendActivationMail(to, link) {
         const transporter = this.getTransporter()
         if (!transporter) {
