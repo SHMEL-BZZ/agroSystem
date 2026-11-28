@@ -3,16 +3,16 @@ import './ValvesPage.css';
 import { valvesApi, greenhousesApi } from '../http';
 
 const ValvesPage = () => {
-    // Состояния для данных
+    //Состояния для данных
     const [valves, setValves] = useState([]);
     const [greenhouses, setGreenhouses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    // Активный клапан — по умолчанию первый
+    //Активный клапан — по умолчанию первый
     const [activeValveId, setActiveValveId] = useState(null);
 
-    // Состояния для модалок
+    //Состояния для модалок
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [addMode, setAddMode] = useState('existing'); // 'existing' | 'new'
     const [selectedFreeId, setSelectedFreeId] = useState('');
@@ -21,10 +21,10 @@ const ValvesPage = () => {
     const [nameError, setNameError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Модалка удаления
+    //Модалка удаления
     const [greenhouseToRemove, setGreenhouseToRemove] = useState(null);
 
-    // Загрузка данных мемоизирована: функция не меняет ссылку между рендерами.
+    //Загрузка данных мемоизирована: функция не меняет ссылку между рендерами.
     const loadData = useCallback(async () => {
         setLoading(true);
         setError(null);
