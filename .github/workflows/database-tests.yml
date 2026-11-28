@@ -74,6 +74,9 @@ jobs:
         run: npx jest test/test-registration.js --runInBand
 
       - name: Run Static Analysis (Ruff)
+        # Зона ответственности: модуль генерации данных на Python (generators/src).
+        # Проверка всего репозитория заблокирует CI из-за старых файлов.
+        # Расширение области проверки на другие модули вынесено в техдолг (TECH-12).
         run: |
           pip install ruff
           ruff check generators/src/
