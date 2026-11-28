@@ -1,4 +1,7 @@
 const { Valve, GreenhouseBlock } = require('../models/models');
+const sequelize = require('../db');
+const { fn, col, where } = require('sequelize');
+const { saveValveSnapshot } = require('../services/valveSnapshotService');
 const ApiError = require('../error/ApiError');
 
 const VALID_TYPES = ['электромагнитный', 'шаровый', 'дисковый', 'игольчатый'];
@@ -180,46 +183,81 @@ class ValveController {
             if (!id) return res.status(400).json({ message: 'Некорректный id клапана' });
 
             const { blockId, name, description } = req.body;
-
-            const valve = await Valve.findByPk(id);
-            if (!valve) {
-                return res.status(404).json({ message: 'Клапан не найден' });
-            }
-
-            let block;
-
-            if (blockId) {
-                // Привязка существующей
-                block = await GreenhouseBlock.findByPk(blockId);
-                if (!block) {
-                    return res.status(404).json({ message: 'Теплица не найдена' });
+            const result = await sequelize.transaction(async (transaction) => {
+                const valve = await Valve.findByPk(id, { transaction });
+                if (!valve) {
+                    const error = new Error('Клапан не найден');
+                    error.status = 404;
+                    throw error;
                 }
-            } else if (name && String(name).trim()) {
-                // Создание новой + привязка
-                const nameNormalized = String(name).trim();
-                const duplicate = await GreenhouseBlock.findOne({
-                    where: { name: nameNormalized },
-                });
-                if (duplicate) {
-                    return res
-                        .status(400)
-                        .json({ message: `Теплица с названием «${nameNormalized}» уже существует` });
-                }
-                block = await GreenhouseBlock.create({
-                    name: nameNormalized,
-                    description: description || null,
-                });
-            } else {
-                return res.status(400).json({
-                    message: 'Укажите blockId существующей теплицы или name для новой',
-                });
-            }
 
-            await valve.addBlock(block);
-            return res.json({ message: 'Теплица успешно привязана к клапану', block });
+                let block;
+                if (blockId) {
+                    block = await GreenhouseBlock.findByPk(blockId, { transaction });
+                    if (!block) {
+                        const error = new Error('Теплица не найдена');
+                        error.status = 404;
+                        throw error;
+                    }
+                } else if (name && String(name).trim()) {
+                    const nameNormalized = String(name).trim();
+                    const duplicate = await GreenhouseBlock.findOne({
+                        where: where(fn('lower', col('name')), nameNormalized.toLowerCase()),
+                        transaction,
+                    });
+                    if (duplicate) {
+                        const error = new Error(`Теплица с названием «${nameNormalized}» уже существует`);
+                        error.status = 409;
+                        throw error;
+                    }
+                    block = await GreenhouseBlock.create({
+                        name: nameNormalized,
+                        description: description || null,
+                    }, { transaction });
+                } else {
+                    const error = new Error('Укажите blockId существующей теплицы или name для новой');
+                    error.status = 400;
+                    throw error;
+                }
+
+                // Создание блока и запись связи выполняются в одной транзакции.
+                await valve.addBlock(block, { transaction });
+                return block;
+            });
+
+            return res.json({ message: 'Теплица успешно привязана к клапану', block: result });
         } catch (error) {
             console.error('ADD GREENHOUSE ERROR:', error);
+            if (error.status) return res.status(error.status).json({ message: error.message });
+            if (error.name === 'SequelizeUniqueConstraintError') {
+                return res.status(409).json({ message: 'Такая теплица уже существует' });
+            }
             return res.status(500).json({ message: 'Ошибка при привязке теплицы' });
+        }
+    }
+
+    async createSnapshot(req, res) {
+        try {
+            const valves = await Valve.findAll({
+                include: [{ model: GreenhouseBlock, as: 'blocks' }],
+                order: [['id', 'ASC']],
+            });
+            const snapshot = {
+                generatedAt: new Date().toISOString(),
+                source: 'AgroSystem Core Service',
+                valves: valves.map((valve) => valve.toJSON()),
+            };
+            const saved = await saveValveSnapshot(snapshot);
+            return res.status(201).json({
+                message: 'Снимок клапанов успешно сохранён',
+                file: 'server/exports/valves-snapshot.json',
+                records: saved.records,
+                bytes: saved.bytes,
+                generatedAt: snapshot.generatedAt,
+            });
+        } catch (error) {
+            console.error('VALVE SNAPSHOT ERROR:', error);
+            return res.status(500).json({ message: 'Не удалось создать снимок клапанов' });
         }
     }
 

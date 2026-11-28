@@ -30,12 +30,41 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "lint:valves": "eslint src/pages/ValvesPage.js --max-warnings=0"
   },
   "eslintConfig": {
     "extends": [
       "react-app",
       "react-app/jest"
+    ],
+    "overrides": [
+      {
+        "files": [
+          "src/pages/ValvesPage.js"
+        ],
+        "rules": {
+          "no-use-before-define": [
+            "warn",
+            {
+              "functions": true,
+              "classes": true,
+              "variables": true
+            }
+          ],
+          "complexity": [
+            "warn",
+            21
+          ],
+          "max-depth": [
+            "warn",
+            4
+          ],
+          "no-unused-vars": "error",
+          "no-undef": "error",
+          "react-hooks/exhaustive-deps": "warn"
+        }
+      }
     ]
   },
   "browserslist": {

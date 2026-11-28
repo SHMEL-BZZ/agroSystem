@@ -8,7 +8,8 @@
     "test": "jest --runInBand --detectOpenHandles --passWithNoTests",
     "test:coverage": "jest --runInBand --coverage --passWithNoTests",
     "test:sql": "psql -h localhost -U app_user -d watering -v ON_ERROR_STOP=1 -f ../database/tests.sql",
-    "test:sql:data": "psql -h localhost -U app_user -d watering -v ON_ERROR_STOP=1 -f ../database/test-data.sql"
+    "test:sql:data": "psql -h localhost -U app_user -d watering -v ON_ERROR_STOP=1 -f ../database/test-data.sql",
+    "test:system": "node --test test/test-valve-snapshot-service.js test/test-valve-transaction.js ../tools/ipc/test-ipc.js"
   },
   "keywords": [],
   "author": "",

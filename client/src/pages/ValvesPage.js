@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import './ValvesPage.css';
 import { valvesApi, greenhousesApi } from '../http';
 
@@ -24,12 +24,8 @@ const ValvesPage = () => {
     // Модалка удаления
     const [greenhouseToRemove, setGreenhouseToRemove] = useState(null);
 
-    // ─── Загрузка данных при монтировании ───
-    useEffect(() => {
-        loadData();
-    }, []);
-
-    const loadData = async () => {
+    // Загрузка данных мемоизирована: функция не меняет ссылку между рендерами.
+    const loadData = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
@@ -50,7 +46,12 @@ const ValvesPage = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    // ─── Загрузка данных при монтировании ───
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
 
     // ─── Фильтрация данных ───
     const activeValve = valves.find((v) => v.id === activeValveId);
