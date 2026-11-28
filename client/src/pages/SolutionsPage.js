@@ -1,4 +1,4 @@
-﻿// SolutionsPage.js
+// SolutionsPage.js
 import Toast from '../components/Toast';
 import React, { useState, useRef, useEffect } from 'react';
 import './SolutionsPage.css';
@@ -233,7 +233,7 @@ const SolutionsPage = () => {
             await loadTanks();
         } catch (e) {
             console.error('deleteTank:', e);
-            alert(e.response?.data?.message || 'Ошибка удаления бака');
+            setToastMessage(e.response?.data?.message || 'Ошибка удаления бака');
         }
     };
 
@@ -251,7 +251,7 @@ const SolutionsPage = () => {
         const volume = parseFloat(sanitized);
 
         if (isNaN(volume) || volume <= 0) {
-            alert('Введите корректный объём бака (больше 0).');
+            setToastMessage('Введите корректный объём бака (больше 0).');
             return;
         }
 
@@ -263,7 +263,7 @@ const SolutionsPage = () => {
             if (created?.id) setActiveTankId(created.id);
         } catch (e) {
             console.error('createTank:', e);
-            alert(e.response?.data?.message || 'Ошибка создания бака');
+            setToastMessage(e.response?.data?.message || 'Ошибка создания бака');
         }
     };
 
@@ -604,14 +604,14 @@ const SolutionsPage = () => {
         if (!activeTank) return;
 
         if (exceedsTank) {
-            alert(
+            setToastMessage(
                 `Превышен объём бака. Свободно ${freeLiters.toFixed(2)} л, ` +
                 `а вы пытаетесь добавить ${pendingLiters.toFixed(2)} л.`
             );
             return;
         }
         if (allViolations.length > 0) {
-            alert('Нельзя замешать: есть несовместимые добавки.');
+            setToastMessage('Нельзя замешать: есть несовместимые добавки.');
             return;
         }
 
@@ -634,7 +634,7 @@ const SolutionsPage = () => {
         });
 
         if (comps.length === 0 && water <= 0) {
-            alert('Введите хотя бы один компонент для замеса.');
+            setToastMessage('Введите хотя бы один компонент для замеса.');
             return;
         }
 
@@ -680,7 +680,7 @@ const SolutionsPage = () => {
             setAdditives([]);
         } catch (e) {
             console.error('handleMix:', e);
-            alert(e.response?.data?.message || 'Ошибка сохранения замеса');
+            setToastMessage(e.response?.data?.message || 'Ошибка сохранения замеса');
         }
     };
 
