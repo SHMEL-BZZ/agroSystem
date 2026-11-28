@@ -1,0 +1,38 @@
+name: ValvesPage Quality Gate
+
+on:
+  push:
+    branches: [main, master, client]
+    paths:
+      - 'client/src/pages/ValvesPage.js'
+      - 'client/package.json'
+      - '.github/workflows/valves-quality.yml'
+  pull_request:
+    branches: [main, master, client]
+    paths:
+      - 'client/src/pages/ValvesPage.js'
+      - 'client/package.json'
+      - '.github/workflows/valves-quality.yml'
+
+jobs:
+  valves-quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./client
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'client/package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint — ValvesPage Quality Gate
+        run: npm run lint:valves
