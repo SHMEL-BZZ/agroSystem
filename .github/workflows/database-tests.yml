@@ -72,3 +72,8 @@ jobs:
 
       - name: Запуск Jest-тестов
         run: npx jest test/test-registration.js --runInBand
+
+      - name: Run Static Analysis (Ruff)
+        run: |
+          pip install ruff
+          ruff check generators/src/

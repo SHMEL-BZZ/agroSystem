@@ -1,12 +1,11 @@
-import socket
-import struct
+import argparse
 import json
 import random
-import time
-import argparse
+import socket
+import struct
 import sys
+import time
 
-# Копируем твои константы
 SCENARIOS = {
     1: {'name': 'Лето', 'temp_range': (25, 35), 'humidity_range': (50, 70), 'ec_range': (2.0, 2.8), 'ph_range': (6.0, 6.5), 'weather': ['солнечно', 'солнечно', 'солнечно', 'облачно', 'жара']},
     2: {'name': 'Осень / Весна', 'temp_range': (15, 25), 'humidity_range': (60, 80), 'ec_range': (1.8, 2.4), 'ph_range': (5.8, 6.3), 'weather': ['облачно', 'переменная облачность', 'дождь', 'солнечно', 'пасмурно']},
@@ -78,7 +77,7 @@ def main():
         s.connect((HOST, PORT))
         print("Подключено к приемнику.")
         
-        for valve_id in VALVE_OFFSETS.keys():
+        for valve_id in VALVE_OFFSETS:
             data = generate_sensor_data(valve_id, scenario_config)
             send_frame(s, data)
             print(f"Отправлен кадр для клапана {valve_id}: {data}")

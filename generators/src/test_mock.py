@@ -1,8 +1,10 @@
-import sys
 import os
+import sys
+
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from generator import generate_sensor_data, save_to_database, SCENARIOS
+from generator import SCENARIOS, generate_sensor_data, save_to_database
+
 
 # ==========================================
 # 1. РЕАЛЬНАЯ РЕАЛИЗАЦИЯ (Курсор БД)

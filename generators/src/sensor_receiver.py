@@ -1,9 +1,10 @@
+import json
 import socket
 import struct
-import json
 import sys
-import psycopg2
 from datetime import date
+
+import psycopg2
 from config import get_db_config
 
 HOST, PORT = '127.0.0.1', 65432
