@@ -143,7 +143,7 @@ function sanitizeAdditiveVolume(value) {
 }
 
 
-// Компонент
+//Компонент
 const SolutionsPage = () => {
     const [activeTab, setActiveTab] = useState('mix');
     const [isHintOpen, setIsHintOpen] = useState(false);
@@ -152,7 +152,7 @@ const SolutionsPage = () => {
     const [isAddTankOpen, setIsAddTankOpen] = useState(false);
     const [newTankVolume, setNewTankVolume] = useState('2000');
 
-    // Состояние для модалки очистки бака
+    //Состояние для модалки очистки бака
     const [isClearTankOpen, setIsClearTankOpen] = useState(false);
     const [isClearing, setIsClearing] = useState(false);
 
