@@ -4,7 +4,10 @@ const cors = require('cors');
 require('dotenv').config();
 
 const app = express();
-app.use(cors());
+app.use(cors({
+    origin: 'http://localhost:3002', // Точный адрес твоего фронтенда
+    credentials: true // Разрешаем передавать куки и заголовки авторизации
+}));
 
 app.use('/api/auth', createProxyMiddleware({
     target: 'http://localhost:3001',

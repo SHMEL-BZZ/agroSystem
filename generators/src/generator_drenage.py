@@ -1,5 +1,6 @@
-import psycopg2
 import random
+
+import psycopg2
 from config import get_db_config
 
 

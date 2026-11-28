@@ -1,21 +1,16 @@
 const path = require('path')
-const { spawn } = require('child_process')
+const { exec } = require('child_process') // Оставили только exec
 const ApiError = require('../error/ApiError')
 const { DailyCondition, DrainHistory } = require('../models/models')
 const { Op } = require('sequelize')
+const { spawn } = require('child_process')
 
 // ─────────────────────────────────────────────────────────────
-// ПУТИ (generators/ лежит в корне проекта, рядом с server/)
+// ПУТИ
 // ─────────────────────────────────────────────────────────────
-// __dirname      = D:\...\agroSystem\server\controllers
-// '..'           = D:\...\agroSystem\server
-// '..', '..'     = D:\...\agroSystem
-// + 'generators' = D:\...\agroSystem\generators
-//
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..')
 const GENERATORS_ROOT = path.join(PROJECT_ROOT, 'generators')
 const GENERATORS_SRC = path.join(GENERATORS_ROOT, 'src')
-
 // ─────────────────────────────────────────────────────────────
 // КАРТА ГЕНЕРАТОРОВ
 // ─────────────────────────────────────────────────────────────
@@ -42,17 +37,19 @@ const GENERATORS = {
     },
 }
 
-const PYTHON = process.platform === 'win32' ? 'python' : 'python3'
+const PYTHON = process.platform === 'win32'
+    ? 'C:\\Users\\фвьшт\\AppData\\Local\\Programs\\Python\\Python310\\python.exe'
+    : 'python3'
 
 const runningJobs = new Map()
 
 class GeneratorController {
-    // GET /api/generators — список доступных генераторов
+    // GET /api/generators
     async list(req, res) {
         return res.json(Object.keys(GENERATORS))
     }
 
-    // POST /api/generators/:name/run — запустить генератор
+    // POST /api/generators/:name/run
     async run(req, res, next) {
         try {
             const { name } = req.params
@@ -67,12 +64,12 @@ class GeneratorController {
             }
 
             const scriptPath = path.join(cfg.cwd, cfg.file)
-
-            console.log(`[${name}] spawn: ${PYTHON} ${scriptPath} ${cfg.args.join(' ')}`)
-            console.log(`[${name}] cwd:   ${cfg.cwd}`)
+            console.log(`[${name}] spawn: "${PYTHON}" "${scriptPath}" ${cfg.args.join(' ')}`)
+            console.log(`[${name}] cwd: ${cfg.cwd}`)
 
             const child = spawn(PYTHON, [scriptPath, ...cfg.args], {
                 cwd: cfg.cwd,
+                windowsHide: true,
                 env: {
                     ...process.env,
                     PYTHONIOENCODING: 'utf-8',
@@ -124,7 +121,7 @@ class GeneratorController {
         }
     }
 
-    // GET /api/generators/:name/status — статус запуска
+    // GET /api/generators/:name/status
     async status(req, res, next) {
         try {
             const { name } = req.params
@@ -143,7 +140,7 @@ class GeneratorController {
         }
     }
 
-    // GET /api/generators/:name/data?date=YYYY-MM-DD — данные за дату
+    // GET /api/generators/:name/data?date=YYYY-MM-DD
     async data(req, res, next) {
         try {
             const { name } = req.params
