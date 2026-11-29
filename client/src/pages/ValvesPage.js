@@ -37,9 +37,14 @@ const ValvesPage = () => {
             setValves(valvesData);
             setGreenhouses(greenhousesData);
 
-            if (valvesData.length > 0) {
-                setActiveValveId(valvesData[0].id);
-            }
+            // Сохраняем выбранный клапан при повторной загрузке данных.
+            // Если выбранный клапан удалён или список пуст, выбираем первый доступный.
+            setActiveValveId((currentId) => {
+                if (valvesData.length === 0) return null;
+                return valvesData.some((valve) => valve.id === currentId)
+                    ? currentId
+                    : valvesData[0].id;
+            });
         } catch (err) {
             console.error('Ошибка загрузки данных:', err);
             setError('Не удалось загрузить данные. Проверьте соединение с сервером.');

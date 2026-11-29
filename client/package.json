@@ -31,6 +31,7 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
+    "test:valves:diagnostics": "react-scripts test --watchAll=false --runInBand ValvesPage.diagnostics.test.js",
     "lint:valves": "eslint src/pages/ValvesPage.js --max-warnings=0"
   },
   "eslintConfig": {

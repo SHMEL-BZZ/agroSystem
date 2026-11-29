@@ -1,0 +1,13 @@
+{
+  "scenario": "two overlapping loads; A is older and slower than B",
+  "iterations": 100,
+  "broken": {
+    "staleOverwriteCount": 100,
+    "ratePct": 100
+  },
+  "guarded": {
+    "newestResponsePreservedCount": 100,
+    "ratePct": 100
+  },
+  "note": "This demonstrates an event-order race in one JS event loop, not a low-level data race between CPU threads."
+}

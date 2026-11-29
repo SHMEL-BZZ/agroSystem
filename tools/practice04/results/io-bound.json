@@ -1,0 +1,97 @@
+{
+  "node": "v24.20.0",
+  "platform": "win32",
+  "cachePolicy": "warm OS filesystem cache",
+  "warmups": 2,
+  "repeats": 7,
+  "rows": [
+    {
+      "variant": "sync_sequential_1",
+      "concurrency": 1,
+      "min": 13.426400000000001,
+      "median": 15.860099999999989,
+      "max": 23.6045,
+      "spreadPct": 64.17424858607454,
+      "throughputMiBps": 1008.8208775480616,
+      "sizeBytes": 16777216,
+      "sha256": "3d2faec79e653c2581e3b8be633056df45b128a225c60788388a7e3c3dab7fbd"
+    },
+    {
+      "variant": "async_concurrent_1",
+      "concurrency": 1,
+      "min": 13.182600000000036,
+      "median": 14.012900000000002,
+      "max": 16.372900000000016,
+      "spreadPct": 22.766879089981224,
+      "throughputMiBps": 1141.8050510600945,
+      "sizeBytes": 16777216,
+      "sha256": "3d2faec79e653c2581e3b8be633056df45b128a225c60788388a7e3c3dab7fbd"
+    },
+    {
+      "variant": "sync_sequential_2",
+      "concurrency": 2,
+      "min": 18.666599999999903,
+      "median": 22.165499999999952,
+      "max": 26.469799999999964,
+      "spreadPct": 35.20425887076799,
+      "throughputMiBps": 1443.6850059777614,
+      "sizeBytes": 16777216,
+      "sha256": "3d2faec79e653c2581e3b8be633056df45b128a225c60788388a7e3c3dab7fbd"
+    },
+    {
+      "variant": "async_concurrent_2",
+      "concurrency": 2,
+      "min": 13.30009999999993,
+      "median": 15.217700000000036,
+      "max": 20.693499999999858,
+      "spreadPct": 48.5842144345066,
+      "throughputMiBps": 2102.8144857632838,
+      "sizeBytes": 16777216,
+      "sha256": "3d2faec79e653c2581e3b8be633056df45b128a225c60788388a7e3c3dab7fbd"
+    },
+    {
+      "variant": "sync_sequential_4",
+      "concurrency": 4,
+      "min": 30.710199999999986,
+      "median": 40.2016000000001,
+      "max": 56.43209999999999,
+      "spreadPct": 63.98227931226603,
+      "throughputMiBps": 1591.9764387487025,
+      "sizeBytes": 16777216,
+      "sha256": "3d2faec79e653c2581e3b8be633056df45b128a225c60788388a7e3c3dab7fbd"
+    },
+    {
+      "variant": "async_concurrent_4",
+      "concurrency": 4,
+      "min": 14.098799999999756,
+      "median": 15.085499999999683,
+      "max": 16.633000000000266,
+      "spreadPct": 16.79891286334933,
+      "throughputMiBps": 4242.484504988322,
+      "sizeBytes": 16777216,
+      "sha256": "3d2faec79e653c2581e3b8be633056df45b128a225c60788388a7e3c3dab7fbd"
+    },
+    {
+      "variant": "sync_sequential_8",
+      "concurrency": 8,
+      "min": 63.1558,
+      "median": 66.7195999999999,
+      "max": 81.74099999999999,
+      "spreadPct": 27.855682588025125,
+      "throughputMiBps": 1918.476729476798,
+      "sizeBytes": 16777216,
+      "sha256": "3d2faec79e653c2581e3b8be633056df45b128a225c60788388a7e3c3dab7fbd"
+    },
+    {
+      "variant": "async_concurrent_8",
+      "concurrency": 8,
+      "min": 23.498599999999897,
+      "median": 25.8700000000008,
+      "max": 37.868499999999585,
+      "spreadPct": 55.546579049088685,
+      "throughputMiBps": 4947.816003092232,
+      "sizeBytes": 16777216,
+      "sha256": "3d2faec79e653c2581e3b8be633056df45b128a225c60788388a7e3c3dab7fbd"
+    }
+  ]
+}
