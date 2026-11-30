@@ -25,8 +25,6 @@ class TokenService {
         }
     }
 
-    // Новая сессия (вход/регистрация) — новая запись, чтобы вход с другого устройства
-    // не разлогинивал остальные. При обновлении передаётся строка старого токена (ротация).
     async saveToken(userId, refreshToken, oldTokenRow = null) {
         if (oldTokenRow) {
             oldTokenRow.refreshToken = refreshToken

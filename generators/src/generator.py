@@ -5,14 +5,13 @@
 электропроводность, pH) на основе выбранного сценария и сохранения их в базу данных PostgreSQL.
 """
 
-import psycopg2
-import random
-from datetime import datetime, date
-import time
 import argparse
+import random
 import sys
+from datetime import date
 
-from config import get_db_config  
+import psycopg2
+from config import get_db_config
 
 # Словарь сценариев: содержит диапазоны значений для разных погодных условий
 SCENARIOS = {
@@ -184,7 +183,7 @@ def main():
     cursor = conn.cursor()
 
     try:
-        for valve_id in VALVE_OFFSETS.keys():
+        for valve_id in VALVE_OFFSETS:
             data = generate_sensor_data(valve_id, scenario_config)
             save_to_database(cursor, valve_id, data)
             print(f"Сохранено: клапан {valve_id}")
