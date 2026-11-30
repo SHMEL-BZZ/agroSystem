@@ -52,6 +52,6 @@
     ]
   },
   "directories": {
-    "test": "test"
+    "test": "../services/test"
   }
 }

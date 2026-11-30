@@ -1,7 +1,6 @@
 const crypto = require('crypto')
 const userService = require('../services/user-service')
 const ApiError = require('../error/ApiError')
-
 const activationCodes = new Map()
 const CODE_TTL = 2 * 60 * 1000
 

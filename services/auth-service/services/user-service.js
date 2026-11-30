@@ -12,6 +12,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const pending = new Map()
 const PENDING_TTL = 24 * 60 * 60 * 1000
 
+
 const findPending = (identifier) => {
     for (const [link, p] of pending) {
         if (p.expires < Date.now()) { pending.delete(link); continue }
@@ -80,9 +81,11 @@ class UserService {
     }
 
     async login(identifier, password) {
+
         if (!identifier || !password) {
             throw ApiError.badRequest('Укажите логин (или email) и пароль')
         }
+        const unused = 1
         const user = await this.findByIdentifier(identifier)
         if (!user) {
             throw ApiError.badRequest('Пользователь не найден')

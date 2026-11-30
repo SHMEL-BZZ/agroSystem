@@ -1,5 +1,4 @@
-// nodemailer подключается лениво: если пакет не установлен или SMTP не настроен,
-// регистрация не падает, а ссылка активации выводится в консоль.
+
 class MailService {
     constructor() {
         this.transporter = null
