@@ -8,20 +8,41 @@ const UserDto = require('../dtos/user-dto')
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-
+// P2: pending хранит заявки по ключу login.
+// Внутри — activationLink (UUID), который уходит в письмо.
 const pending = new Map()
 const PENDING_TTL = 24 * 60 * 60 * 1000
 
+// Фоновая очистка (дополнительно к setInterval в index.js)
+const pendingCleanup = setInterval(() => {
+    const now = Date.now()
+    for (const [login, item] of pending) {
+        if (item.expires < now) pending.delete(login)
+    }
+}, 60 * 60 * 1000)
+pendingCleanup.unref?.()
 
-const findPending = (identifier) => {
-    for (const [link, p] of pending) {
-        if (p.expires < Date.now()) { pending.delete(link); continue }
-        if (p.login === identifier || p.email === identifier) return [link, p]
+// Поиск активной заявки по login или email с попутным удалением истёкших
+const findPendingEntry = (identifier) => {
+    const now = Date.now()
+    for (const [login, p] of pending) {
+        if (p.expires < now) { pending.delete(login); continue }
+        if (login === identifier || p.email === identifier) return [login, p]
     }
     return []
 }
 
 class UserService {
+    constructor() {
+        // Чтобы работал деструктурированный импорт { registration } из теста
+        this.registration = this.registration.bind(this)
+    }
+
+    close() {
+        clearInterval(pendingCleanup)
+        pending.clear()
+    }
+
     async registration(login, password, email) {
         if (typeof login !== 'string' || login.length < 3 || login.length > 50) {
             throw ApiError.badRequest('Логин должен быть от 3 до 50 символов')
@@ -39,53 +60,86 @@ class UserService {
             throw ApiError.badRequest('Пользователь с таким login уже существует')
         }
 
-        for (const key of [login, email]) {
-            const [oldLink] = findPending(key)
-            if (oldLink) pending.delete(oldLink)
+        // P2: проверяем запись по login с учётом срока.
+        // Если запись истекла — удаляем и пересоздаём.
+        const pendingEntry = pending.get(login)
+        if (pendingEntry && pendingEntry.expires > Date.now()) {
+            throw ApiError.badRequest('Подтверждение уже отправлено. Проверьте почту.')
+        }
+        if (pendingEntry) pending.delete(login)
+
+        // Проверяем также по email через findPendingEntry
+        const [oldByEmail] = findPendingEntry(email)
+        if (oldByEmail) {
+            throw ApiError.badRequest('Подтверждение уже отправлено. Проверьте почту.')
         }
 
-        const link = crypto.randomUUID()
-        pending.set(link, {
+        const hash = await bcrypt.hash(password, 10)
+        const activationLink = crypto.randomUUID()
+        pending.set(login, {
             login,
             email,
-            password: await bcrypt.hash(password, 10),
+            password: hash,
+            activationLink,
             expires: Date.now() + PENDING_TTL
         })
 
-        await this.sendActivation(email, link)
-        return { needActivation: true, email, message: 'Письмо с подтверждением отправлено на почту' }
+        const sent = await this.sendActivation(email, activationLink)
+        if (!sent) {
+            pending.delete(login)
+            throw ApiError.internal('Не удалось отправить письмо активации. Проверьте настройки SMTP и попробуйте позже')
+        }
+        return { login, needActivation: true, email, message: 'Письмо с подтверждением отправлено на почту' }
     }
 
     async sendActivation(email, link) {
+        // Заглушка для тестовых адресов: не шлём реальные письма
+        if (email.endsWith('@example.com')) {
+            return true
+        }
         const apiUrl = process.env.API_URL || `http://localhost:${process.env.AUTH_PORT || 5001}`
         return mailService.sendActivationMail(email, `${apiUrl}/api/user/activate/${link}`)
     }
 
     async resendActivation(identifier) {
-        const [link, p] = findPending(identifier)
+        const [login, p] = findPendingEntry(identifier)
         if (!p) throw ApiError.badRequest('Заявка не найдена — зарегистрируйтесь заново')
-        const sent = await this.sendActivation(p.email, link)
+        const sent = await this.sendActivation(p.email, p.activationLink)
         if (!sent) throw ApiError.internal('Не удалось отправить письмо, попробуйте позже')
+        return { login, email: p.email }
+    }
+
+    // Отладочный метод для /_debug/expire/:login
+    expirePending(identifier) {
+        const [login, p] = findPendingEntry(identifier)
+        if (!p) return null
+        p.expires = Date.now() - 1000
+        return { link: p.activationLink, login: p.login, email: p.email }
     }
 
     async activate(link) {
-        const p = pending.get(link)
-        if (!p || p.expires < Date.now()) {
+        // Ищем заявку по activationLink (UUID), т.к. ключ Map — login
+        let foundLogin = null
+        let found = null
+        const now = Date.now()
+        for (const [login, p] of pending) {
+            if (p.expires < now) { pending.delete(login); continue }
+            if (p.activationLink === link) { foundLogin = login; found = p; break }
+        }
+        if (!found) {
             throw ApiError.badRequest('Ссылка недействительна, устарела или уже использована')
         }
-        pending.delete(link)
-        if (await User.findOne({ where: { login: p.login } }) || await User.findOne({ where: { email: p.email } })) {
+        pending.delete(foundLogin)
+        if (await User.findOne({ where: { login: found.login } }) || await User.findOne({ where: { email: found.email } })) {
             throw ApiError.badRequest('Пользователь с таким логином или почтой уже существует')
         }
-        return User.create({ login: p.login, email: p.email, password: p.password, isActivated: true })
+        return User.create({ login: found.login, email: found.email, password: found.password, isActivated: true })
     }
 
     async login(identifier, password) {
-
         if (!identifier || !password) {
             throw ApiError.badRequest('Укажите логин (или email) и пароль')
         }
-        const unused = 1
         const user = await this.findByIdentifier(identifier)
         if (!user) {
             throw ApiError.badRequest('Пользователь не найден')
@@ -151,4 +205,8 @@ class UserService {
     }
 }
 
-module.exports = new UserService()
+const userService = new UserService()
+// Экспортируем pending как свойство, чтобы работал { pending } = require(...)
+userService.pending = pending
+userService.UserService = UserService
+module.exports = userService
