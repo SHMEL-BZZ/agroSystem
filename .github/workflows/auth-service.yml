@@ -1,49 +1,73 @@
 name: auth-service CI
 
-on:
+'on':
   push:
-    paths:
-      - 'services/auth-service/**'
+    branches:
+      - back_kate
+      - main
   pull_request:
-    paths:
-      - 'services/auth-service/**'
-  workflow_dispatch:  # Добавлено ручного запуска
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
 
+      - name: Find auth-service directory
+        run: |
+          set -e
+          ASM_FILE=$(find . -name "check_password.asm" -not -path '*/node_modules/*' | head -n 1)
+          if [ -z "$ASM_FILE" ]; then
+            echo "::error::Файл check_password.asm не найден в репозитории!"
+            exit 1
+          fi
+          NATIVE_DIR=$(dirname "$ASM_FILE")
+          SERVICE_DIR=$(dirname "$NATIVE_DIR")
+          echo "Найдена директория сервиса: $SERVICE_DIR"
+          echo "SERVICE_DIR=$SERVICE_DIR" >> $GITHUB_ENV
+
       - name: Install deps
-        working-directory: services/auth-service
-        run: npm ci
+        run: |
+          cd "$SERVICE_DIR"
+          npm ci
 
       - name: Build native addon
-        working-directory: services/auth-service/native
         run: |
+          cd "$SERVICE_DIR/native"
+          sudo apt-get update
           sudo apt-get install -y nasm
           NODE_INC=$(node -e "console.log(require('path').resolve(process.execPath, '../..', 'include/node'))")
+          mkdir -p build/Release
           nasm -f elf64 -g -F dwarf check_password.asm -o check_password.o
           gcc -shared -fPIC -O2 -DNDEBUG -I"$NODE_INC" addon.c check_password.o \
               -o build/Release/check_password_native.node
 
       - name: Test
-        working-directory: services/auth-service
-        run: npm test
+        run: |
+          cd "$SERVICE_DIR"
+          npm test
 
       - name: Package
-        working-directory: services/auth-service
         run: |
+          cd "$SERVICE_DIR"
           mkdir -p dist
-          tar -czf dist/auth-service-$(git rev-parse --short HEAD).tar.gz \
-              src services native controllers router package.json package-lock.json
+          FILES=""
+          for f in src services native controllers router package.json package-lock.json; do
+            if [ -e "$f" ]; then
+              FILES="$FILES $f"
+            fi
+          done
+          tar -czf "dist/auth-service-$(git rev-parse --short HEAD).tar.gz" $FILES
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
           name: auth-service-package
-          path: services/auth-service/dist/*.tar.gz
+          path: '**/dist/*.tar.gz'
