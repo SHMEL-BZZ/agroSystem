@@ -7,7 +7,7 @@ on:
   pull_request:
     paths:
       - 'services/auth-service/**'
-  workflow_dispatch:  # Добавлено д ручного запуска
+  workflow_dispatch:  # Добавлено ручного запуска
 
 jobs:
   build:
